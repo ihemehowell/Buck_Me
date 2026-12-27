@@ -1,4 +1,4 @@
-import type { Workout } from "./Session";
+import type { Workout } from "../api/Session";
 
 type Props = { workout: Workout; onBegin: () => void; onBack: () => void };
 
