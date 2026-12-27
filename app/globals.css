@@ -20,3 +20,46 @@ button:disabled { cursor: wait; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+/* One set of buttons for the whole app. Utilities can still override these. */
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0.75rem 1.25rem;
+    border-radius: 1rem;
+    font-weight: 700;
+    text-align: center;
+    user-select: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 80ms, box-shadow 80ms, background-color 150ms, border-color 150ms, filter 150ms;
+  }
+  .btn:disabled { opacity: 0.6; }
+
+  /* The main action on a screen: a raised key that goes down when pressed. */
+  .btn-primary, .btn-light {
+    --btn: var(--color-go);
+    background: var(--btn);
+    color: var(--color-ink);
+    box-shadow: 0 4px 0 color-mix(in srgb, var(--btn) 55%, black);
+    margin-bottom: 4px;
+  }
+  .btn-light { --btn: var(--color-chalk); }
+  .btn-primary:hover:not(:disabled), .btn-light:hover:not(:disabled) { filter: brightness(1.07); }
+  .btn-primary:active:not(:disabled), .btn-light:active:not(:disabled) {
+    transform: translateY(4px);
+    box-shadow: 0 0 0 transparent;
+  }
+  .btn-lg { min-height: 3.75rem; font-size: 1.125rem; }
+
+  .btn-secondary { border: 2px solid var(--color-line); background: var(--color-panel); }
+  .btn-quiet { color: var(--color-mute); padding-inline: 0.875rem; font-weight: 600; }
+  .btn-secondary:hover:not(:disabled) { border-color: var(--color-mute); }
+  .btn-quiet:hover:not(:disabled) { background: var(--color-panel); color: var(--color-chalk); }
+  .btn-secondary:active:not(:disabled), .btn-quiet:active:not(:disabled) { transform: scale(0.97); }
+  .btn-danger:hover:not(:disabled) { color: #ff8a80; }
+}

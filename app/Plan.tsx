@@ -1,3 +1,4 @@
+import { Chevron } from "./BackLink";
 import type { Workout } from "../api/Session";
 
 type Props = { workout: Workout; onBegin: () => void; onBack: () => void };
@@ -5,7 +6,8 @@ type Props = { workout: Workout; onBegin: () => void; onBack: () => void };
 export default function Plan({ workout, onBegin, onBack }: Props) {
   return (
     <main className="mx-auto max-w-2xl px-5 py-8">
-      <button onClick={onBack} className="rounded-lg py-1 text-mute underline">
+      <button onClick={onBack} className="btn btn-quiet -ml-3">
+        <Chevron />
         Change settings
       </button>
       <h1 className="font-display mt-4 text-5xl font-bold leading-none">Your workout</h1>
@@ -40,7 +42,7 @@ export default function Plan({ workout, onBegin, onBack }: Props) {
       </ul>
 
       <div className="sticky bottom-0 bg-ink py-5">
-        <button onClick={onBegin} className="w-full rounded-2xl bg-go py-5 text-lg font-bold text-ink">
+        <button onClick={onBegin} className="btn btn-primary btn-lg w-full">
           Begin workout
         </button>
       </div>

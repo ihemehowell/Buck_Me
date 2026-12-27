@@ -1,5 +1,6 @@
 "use client";
 
+import { Chevron } from "../BackLink";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
@@ -16,7 +17,10 @@ export default function Login() {
 
   return (
     <main className="mx-auto max-w-md space-y-6 px-5 py-8">
-      <Link href="/" className="text-mute underline">Back to workouts</Link>
+      <Link href="/" className="btn btn-quiet -ml-3">
+        <Chevron />
+        Back to workouts
+      </Link>
       <header className="space-y-2">
         <h1 className="font-display text-5xl font-bold">Keep your streak.</h1>
         <p className="text-mute">Sign in to save your workouts and see your progress.</p>

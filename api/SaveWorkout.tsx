@@ -40,11 +40,11 @@ export default function SaveWorkout({ minutes, sets, exercises }: Props) {
   return (
     <p role="status" className="text-mute">
       {status === "saving" && "Saving…"}
-      {status === "saved" && <>Saved. <Link href="/history" className="text-go underline">See your history</Link></>}
+      {status === "saved" && <span className="flex flex-wrap items-center justify-between gap-3">Saved. <Link href="/history" className="btn btn-secondary text-chalk">See your history</Link></span>}
       {status === "failed" && (
         <>
           Couldn&apos;t save this workout.{" "}
-          <button onClick={() => { setStatus("saving"); save(); }} className="text-ready underline">Try again</button>
+          <button onClick={() => { setStatus("saving"); save(); }} className="btn btn-secondary text-ready">Try again</button>
         </>
       )}
     </p>

@@ -19,11 +19,11 @@ const TIMES = [10, 20, 30, 45, 60];
 const STEPS = 3; // phones show one step at a time
 
 const tile = (on: boolean) =>
-  `rounded-2xl border-2 px-4 py-4 text-left font-semibold transition-colors ${
-    on ? "border-go bg-go text-ink" : "border-line bg-panel hover:border-mute"
+  `min-h-14 touch-manipulation select-none rounded-2xl border-2 px-4 py-4 text-left font-semibold transition active:scale-[0.97] ${
+    on ? "border-go bg-go text-ink hover:brightness-105" : "border-line bg-panel hover:border-mute"
   }`;
 
-const primary = "w-full rounded-2xl bg-go py-4 text-lg font-bold text-ink disabled:opacity-60";
+const primary = "btn btn-primary btn-lg w-full";
 
 export default function Home() {
   const [equipment, setEquipment] = useState<string[]>([]);
@@ -169,7 +169,7 @@ export default function Home() {
 
       <div className="sticky bottom-0 -mx-5 flex gap-3 border-t border-line bg-ink px-5 py-4 md:hidden">
         {step > 0 && (
-          <button onClick={() => go(step - 1)} className="rounded-2xl border-2 border-line px-6 font-semibold">
+          <button onClick={() => go(step - 1)} className="btn btn-secondary mb-1 px-6">
             Back
           </button>
         )}

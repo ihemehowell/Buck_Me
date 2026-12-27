@@ -18,7 +18,7 @@ export default function AccountLink() {
     <Link
       href={user ? "/history" : "/login"}
       aria-label={user ? "Your account and history" : "Sign in or create an account"}
-      className="flex h-11 w-30 items-center gap-2 rounded-full border-2 border-line bg-panel pl-1 pr-4 font-semibold hover:border-mute"
+      className="btn btn-secondary min-h-12 rounded-full py-1 pl-1.5 pr-4"
     >
       <span className="grid h-8 w-8 place-items-center rounded-full bg-go text-ink">
         {initial ?? (

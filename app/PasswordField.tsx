@@ -15,7 +15,7 @@ export default function PasswordField({ name, label, isNew }: { name: string; la
           name={name} type={show ? "text" : "password"} required minLength={isNew ? 8 : undefined}
           autoComplete={isNew ? "new-password" : "current-password"} className={`${field} pr-20`}
         />
-        <button type="button" onClick={() => setShow(!show)} className="absolute inset-y-0 right-0 px-4 text-sm text-mute">
+        <button type="button" onClick={() => setShow(!show)} className="btn btn-quiet absolute inset-y-1 right-1 min-h-0 rounded-xl px-3 py-0 text-sm">
           {show ? "Hide" : "Show"}
         </button>
       </span>

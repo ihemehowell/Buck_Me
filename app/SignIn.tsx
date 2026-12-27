@@ -76,7 +76,7 @@ export default function SignIn() {
         <>
           <button
             type="button" onClick={google} disabled={busy}
-            className="w-full rounded-2xl bg-chalk py-4 font-bold text-ink disabled:opacity-60"
+            className="btn btn-light w-full"
           >
             Continue with Google
           </button>
@@ -85,7 +85,7 @@ export default function SignIn() {
             {(["signin", "create"] as const).map((m) => (
               <button
                 key={m} type="button" aria-pressed={mode === m} onClick={() => switchTo(m)}
-                className={`rounded-xl py-3 font-semibold ${mode === m ? "bg-line" : "text-mute"}`}
+                className={`min-h-12 rounded-xl font-semibold transition active:scale-[0.97] ${mode === m ? "bg-line" : "text-mute hover:text-chalk"}`}
               >
                 {ACTION[m]}
               </button>
@@ -103,13 +103,13 @@ export default function SignIn() {
           <PasswordField name="password" label={mode === "create" ? "Password, at least 8 characters" : "Password"} isNew={mode === "create"} />
         )}
         {mode === "create" && <PasswordField name="confirm" label="Confirm password" isNew />}
-        <button disabled={busy} className="w-full rounded-2xl bg-go py-4 font-bold text-ink disabled:opacity-60">
+        <button disabled={busy} className="btn btn-primary w-full">
           {busy ? "Please wait…" : ACTION[mode]}
         </button>
       </form>
 
       {mode !== "create" && (
-        <button type="button" onClick={() => switchTo(mode === "forgot" ? "signin" : "forgot")} className="w-full py-2 text-mute underline">
+        <button type="button" onClick={() => switchTo(mode === "forgot" ? "signin" : "forgot")} className="btn btn-quiet w-full">
           {mode === "forgot" ? "Back to sign in" : "Forgot your password?"}
         </button>
       )}

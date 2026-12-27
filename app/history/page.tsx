@@ -1,5 +1,6 @@
 "use client";
 
+import { Chevron } from "../BackLink";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { flushWorkouts } from "@/lib/pending";
@@ -57,7 +58,10 @@ export default function History() {
 
   return (
     <main className="mx-auto max-w-md space-y-6 px-5 py-8">
-      <Link href="/" className="text-mute underline">Back to workouts</Link>
+      <Link href="/" className="btn btn-quiet -ml-3">
+        <Chevron />
+        Back to workouts
+      </Link>
       <h1 className="font-display text-5xl font-bold">Your history</h1>
       {!supabase ? (
         <p className="text-mute">History isn&apos;t set up yet. Add your Supabase keys to .env.local and restart.</p>
@@ -66,7 +70,7 @@ export default function History() {
       ) : user ? (
         <>
           <List />
-          <button onClick={() => void supabase!.auth.signOut()} className="text-mute underline">Sign out</button>
+          <button onClick={() => void supabase!.auth.signOut()} className="btn btn-secondary w-full">Sign out</button>
         </>
       ) : (
         <SignIn />

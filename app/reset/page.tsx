@@ -30,7 +30,7 @@ export default function ResetPassword() {
       ) : (
         <form onSubmit={submit} className="space-y-3">
           <PasswordField name="password" label="New password, at least 8 characters" isNew />
-          <button className="w-full rounded-2xl bg-go py-4 font-bold text-ink">Save password</button>
+          <button className="btn btn-primary w-full">Save password</button>
           {message && <p role="alert" className="text-ready">{message}</p>}
         </form>
       )}

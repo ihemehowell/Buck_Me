@@ -99,7 +99,7 @@ export default function Session({ workout, onExit }: { workout: Workout; onExit:
           {total} sets of {workout.exercises.length} exercises in about {minutes} min.
         </p>
         <SaveWorkout minutes={minutes} sets={total} exercises={workout.exercises.map((e) => e.name)} />
-        <button onClick={onExit} className="rounded-2xl bg-go py-5 text-lg font-bold text-ink">
+        <button onClick={onExit} className="btn btn-primary btn-lg">
           Plan another workout
         </button>
       </main>
@@ -112,8 +112,8 @@ export default function Session({ workout, onExit }: { workout: Workout; onExit:
   const counting = phase !== "work";
   const color = { work: "var(--color-go)", hold: "var(--color-go)", ready: "var(--color-ready)", rest: "var(--color-rest)" }[phase];
   const heading = { work: `Set ${set} of ${workout.sets}`, ready: "Get into position", hold: "Go", rest: "Rest. Up next:" }[phase];
-  const main = "w-full rounded-2xl py-5 text-lg font-bold text-ink";
-  const second = "w-full rounded-2xl border border-line py-4 font-semibold";
+  const main = "btn btn-primary btn-lg w-full";
+  const second = "btn btn-secondary w-full";
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-4xl flex-col px-5 py-5">
@@ -122,7 +122,7 @@ export default function Session({ workout, onExit }: { workout: Workout; onExit:
           <span>Exercise {Math.floor(step / workout.sets) + 1} of {workout.exercises.length}</span>
           <button
             onClick={() => window.confirm("End this workout?") && onExit()}
-            className="rounded-lg px-2 py-1 underline"
+            className="btn btn-quiet btn-danger -mr-3"
           >
             End workout
           </button>
@@ -160,7 +160,7 @@ export default function Session({ workout, onExit }: { workout: Workout; onExit:
           <div className="w-full max-w-sm space-y-3">
             {phase === "work" && (
               <button
-                className={`${main} bg-go`}
+                className={main}
                 onClick={() => {
                   unlockSound();
                   if (timed) run("ready", 3);
@@ -172,7 +172,7 @@ export default function Session({ workout, onExit }: { workout: Workout; onExit:
             )}
             {counting && (
               <button
-                style={{ background: color }}
+                style={{ "--btn": color } as React.CSSProperties}
                 className={main}
                 onClick={() => (timer.running ? timer.pause() : timer.resume())}
               >
