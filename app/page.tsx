@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import AccountLink from "./AccountLink";
 import Plan from "./Plan";
@@ -15,11 +16,14 @@ const GEAR = [
 ];
 const FOCUS = [["full", "Full body"], ["upper", "Upper"], ["lower", "Lower"], ["core", "Core"]];
 const TIMES = [10, 20, 30, 45, 60];
+const STEPS = 3; // phones show one step at a time
 
 const tile = (on: boolean) =>
   `rounded-2xl border-2 px-4 py-4 text-left font-semibold transition-colors ${
     on ? "border-go bg-go text-ink" : "border-line bg-panel hover:border-mute"
   }`;
+
+const primary = "w-full rounded-2xl bg-go py-4 text-lg font-bold text-ink disabled:opacity-60";
 
 export default function Home() {
   const [equipment, setEquipment] = useState<string[]>([]);
@@ -30,6 +34,13 @@ export default function Home() {
   const [started, setStarted] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [step, setStep] = useState(0);
+
+  const onStep = (n: number) => (step === n ? "" : "max-md:hidden");
+  function go(n: number) {
+    setStep(n);
+    window.scrollTo(0, 0);
+  }
 
   async function build() {
     setLoading(true);
@@ -59,17 +70,31 @@ export default function Home() {
   if (workout) return <Plan workout={workout} onBack={exit} onBegin={() => setStarted(true)} />;
 
   return (
-    <main className="mx-auto grid max-w-5xl grid-cols-1 gap-10 px-5 py-10 md:grid-cols-[1fr_1.2fr] md:gap-16 md:py-20">
-      <header className="md:sticky md:top-20 md:self-start">
-        <h1 className="font-display text-6xl font-bold leading-[0.9] md:text-8xl">Train anywhere.</h1>
-        <p className="mt-5 max-w-sm text-lg text-mute">
-          A gym, a bedroom or a hotel floor. Choose what you have and get a workout that fits.
-        </p>
+    <div className="mx-auto flex min-h-dvh max-w-5xl flex-col px-5">
+      <nav className="flex items-center justify-between py-4">
+        <Image src="/logo.svg" alt="BUCKMe" width={135} height={40} priority className="h-9 w-auto" />
         <AccountLink />
-      </header>
+      </nav>
 
-      <div className="min-w-0 space-y-9">
-        <fieldset className="min-w-0">
+      <main className="grid flex-1 grid-cols-1 content-start gap-8 py-4 md:grid-cols-[1fr_1.2fr] md:gap-16 md:py-12">
+        <header className={`md:sticky md:top-12 md:self-start ${onStep(0)}`}>
+          <h1 className="font-display text-4xl font-bold leading-[0.9] md:text-8xl">Train anywhere.</h1>
+          <p className="mt-4 hidden max-w-sm text-lg text-mute md:block">
+            A gym, a bedroom or a hotel floor. Choose what you have and get a workout that fits.
+          </p>
+        </header>
+
+        <div className="min-w-0 space-y-9 md:col-start-2">
+          <div className="md:hidden">
+            <p className="mb-2 text-sm text-mute">Step {step + 1} of {STEPS}</p>
+            <div className="flex gap-1" aria-hidden>
+              {Array.from({ length: STEPS }, (_, i) => (
+                <span key={i} className={`h-1.5 flex-1 rounded-full ${i <= step ? "bg-go" : "bg-line"}`} />
+              ))}
+            </div>
+          </div>
+
+        <fieldset className={`min-w-0 ${onStep(0)}`}>
           <legend className="font-display mb-3 text-2xl font-bold">Equipment</legend>
           <div className="grid grid-cols-2 gap-3">
             <button
@@ -94,7 +119,7 @@ export default function Home() {
           </div>
         </fieldset>
 
-        <fieldset className="min-w-0">
+        <fieldset className={`min-w-0 ${onStep(1)}`}>
           <legend className="font-display mb-3 text-2xl font-bold">Focus</legend>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {FOCUS.map(([id, label]) => (
@@ -105,7 +130,7 @@ export default function Home() {
           </div>
         </fieldset>
 
-        <fieldset className="min-w-0">
+        <fieldset className={`min-w-0 ${onStep(2)}`}>
           <legend className="font-display mb-3 text-2xl font-bold">Minutes</legend>
           <div className="grid grid-cols-5 gap-2">
             {TIMES.map((t) => (
@@ -121,7 +146,7 @@ export default function Home() {
           </div>
         </fieldset>
 
-        <label className="block">
+        <label className={`block ${onStep(2)}`}>
           <span className="font-display mb-3 block text-2xl font-bold">Goal (optional)</span>
           <input
             value={goal}
@@ -132,15 +157,30 @@ export default function Home() {
           />
         </label>
 
+          {error && <p role="alert" className="text-ready">{error}</p>}
+
+          <div className="hidden md:block">
+            <button onClick={build} disabled={loading} className={primary}>
+              {loading ? "Building your workout…" : "Build my workout"}
+            </button>
+          </div>
+        </div>
+      </main>
+
+      <div className="sticky bottom-0 -mx-5 flex gap-3 border-t border-line bg-ink px-5 py-4 md:hidden">
+        {step > 0 && (
+          <button onClick={() => go(step - 1)} className="rounded-2xl border-2 border-line px-6 font-semibold">
+            Back
+          </button>
+        )}
         <button
-          onClick={build}
+          onClick={() => (step < STEPS - 1 ? go(step + 1) : build())}
           disabled={loading}
-          className="w-full rounded-2xl bg-go py-5 text-lg font-bold text-ink disabled:opacity-60"
+          className={primary}
         >
-          {loading ? "Building your workout…" : "Build my workout"}
+          {step < STEPS - 1 ? "Next" : loading ? "Building…" : "Build my workout"}
         </button>
-        {error && <p role="alert" className="text-ready">{error}</p>}
       </div>
-    </main>
+    </div>
   );
 }
