@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import AccountLink from "./AccountLink";
 import Plan from "./Plan";
 import Session, { type Workout } from "../api/Session";
 
@@ -60,10 +61,11 @@ export default function Home() {
   return (
     <main className="mx-auto grid max-w-5xl grid-cols-1 gap-10 px-5 py-10 md:grid-cols-[1fr_1.2fr] md:gap-16 md:py-20">
       <header className="md:sticky md:top-20 md:self-start">
-        <h1 className="font-display text-6xl font-bold leading-[0.9] md:text-8xl">BUCK<span className="text-go">Me.</span></h1>
+        <h1 className="font-display text-6xl font-bold leading-[0.9] md:text-8xl">Train anywhere.</h1>
         <p className="mt-5 max-w-sm text-lg text-mute">
           A gym, a bedroom or a hotel floor. Choose what you have and get a workout that fits.
         </p>
+        <AccountLink />
       </header>
 
       <div className="min-w-0 space-y-9">

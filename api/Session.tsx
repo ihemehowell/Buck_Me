@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import SaveWorkout from "./SaveWorkout";
 import { useCountdown } from "./useCountdown";
 
 export type Exercise = {
@@ -97,6 +98,7 @@ export default function Session({ workout, onExit }: { workout: Workout; onExit:
         <p className="text-lg text-mute">
           {total} sets of {workout.exercises.length} exercises in about {minutes} min.
         </p>
+        <SaveWorkout minutes={minutes} sets={total} exercises={workout.exercises.map((e) => e.name)} />
         <button onClick={onExit} className="rounded-2xl bg-go py-5 text-lg font-bold text-ink">
           Plan another workout
         </button>
