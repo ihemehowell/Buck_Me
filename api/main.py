@@ -1,7 +1,9 @@
+import hmac
+import os
 import random
 from typing import Literal
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 
 import jimmy
@@ -61,13 +63,24 @@ HOWTO = {
 
 
 class WorkoutRequest(BaseModel):
-    equipment: list[Equipment] = []
+    equipment: list[Equipment] = Field([], max_length=6)
     focus: Focus = "full"
     minutes: int = Field(30, ge=10, le=90)
     goal: str = Field("", max_length=200)
 
 
-@app.post("/api/workout")
+def require_key(x_api_key: str = Header("")):
+    """Only the web app, which knows the secret, may call this."""
+    secret = os.getenv("API_SECRET")
+    if not secret:
+        if os.getenv("VERCEL"):  # never run open once deployed
+            raise HTTPException(503, "API_SECRET is not set")
+        return
+    if not hmac.compare_digest(x_api_key.encode(), secret.encode()):
+        raise HTTPException(401, "Not allowed")
+
+
+@app.post("/api/workout", dependencies=[Depends(require_key)])
 def generate(req: WorkoutRequest):
     owned = set(req.equipment)
     pool = [e for e in EXERCISES if e[2] <= owned and (req.focus == "full" or e[1] == req.focus)]

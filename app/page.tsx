@@ -51,11 +51,12 @@ export default function Home() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ equipment, focus, minutes, goal }),
       });
+      if (res.status === 429) return setError("Too many workouts in a short time. Wait a minute, then try again.");
       if (!res.ok) throw new Error();
       setWorkout(await res.json());
       window.scrollTo(0, 0);
     } catch {
-      setError("Couldn't build a workout. Check that the Python API is running, then try again.");
+      setError("Couldn't build a workout. Check your connection and try again.");
     } finally {
       setLoading(false);
     }
