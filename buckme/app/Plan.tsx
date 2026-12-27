@@ -1,0 +1,49 @@
+import type { Workout } from "./Session";
+
+type Props = { workout: Workout; onBegin: () => void; onBack: () => void };
+
+export default function Plan({ workout, onBegin, onBack }: Props) {
+  return (
+    <main className="mx-auto max-w-2xl px-5 py-8">
+      <button onClick={onBack} className="rounded-lg py-1 text-mute underline">
+        Change settings
+      </button>
+      <h1 className="font-display mt-4 text-5xl font-bold leading-none">Your workout</h1>
+      <p className="mt-3 text-mute">
+        {workout.exercises.length} exercises, {workout.sets} sets each, {workout.rest} seconds rest.
+      </p>
+      <p className="mt-2 text-mute">
+        {workout.source === "jimmy"
+          ? `Picked by Jimmy. ${workout.tip}`
+          : "Jimmy is unavailable, so this is a standard plan."}
+      </p>
+
+      <ul className="mt-6 space-y-3">
+        {workout.exercises.map((e) => (
+          <li key={e.name} className="rounded-2xl bg-panel">
+            <details>
+              <summary className="flex cursor-pointer items-center justify-between gap-4 p-5">
+                <span>
+                  <span className="block font-semibold">{e.name}</span>
+                  <span className="text-sm text-mute">Tap for instructions</span>
+                </span>
+                <span className="font-display text-2xl font-bold text-go">
+                  {e.amount} {e.unit}
+                </span>
+              </summary>
+              <ol className="list-decimal space-y-2 px-5 pb-5 pl-10 text-mute">
+                {e.steps.map((s) => <li key={s}>{s}</li>)}
+              </ol>
+            </details>
+          </li>
+        ))}
+      </ul>
+
+      <div className="sticky bottom-0 bg-ink py-5">
+        <button onClick={onBegin} className="w-full rounded-2xl bg-go py-5 text-lg font-bold text-ink">
+          Begin workout
+        </button>
+      </div>
+    </main>
+  );
+}
