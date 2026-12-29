@@ -3,10 +3,11 @@
 import Image from "next/image";
 import { useState } from "react";
 import AccountLink from "./AccountLink";
+import ModeNav from "./ModeNav";
 import Link from "next/link";
 import { LEVELS, saveProfile, useProfile } from "@/lib/profile";
 import Plan from "./Plan";
-import Session, { type Workout } from "../api/Session";
+import Session, { type Workout } from "./Session";
 
 const GEAR = [
   ["dumbbells", "Dumbbells"],
@@ -81,6 +82,9 @@ export default function Home() {
         <Image src="/logo.svg" alt="BUCKMe" width={135} height={40} priority className="h-9 w-auto" />
         <AccountLink />
       </nav>
+      <div className="md:max-w-md">
+        <ModeNav current="/" />
+      </div>
 
       <main className="grid flex-1 grid-cols-1 content-start gap-8 py-4 md:grid-cols-[1fr_1.2fr] md:gap-16 md:py-12">
         <header className={`md:sticky md:top-12 md:self-start ${onStep(0)}`}>

@@ -45,7 +45,7 @@ function List() {
             <p className="font-semibold">
               {new Date(r.finished_at).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}
             </p>
-            <p className="text-mute">{r.sets} sets, {r.minutes} min</p>
+            <p className="text-mute">{r.exercises[0]?.startsWith("Run") ? `${r.minutes} min` : `${r.sets} sets, ${r.minutes} min`}</p>
             <p className="mt-2 text-sm text-mute">{r.exercises.join(", ")}</p>
           </li>
         ))}

@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import SaveWorkout from "./SaveWorkout";
-import { Check, Pause, Play } from "../app/Icons";
-import { useCountdown } from "./useCountdown";
+import { Check, Pause, Play } from "./Icons";
+import { useCountdown } from "../api/useCountdown";
 
 export type Exercise = {
   name: string;
@@ -17,7 +17,7 @@ export type Exercise = {
 export type Workout = {
   sets: number;
   rest: number;
-  source: "jimmy" | "rules";
+  source: "jimmy" | "rules" | "plan";
   tip: string;
   exercises: Exercise[];
 };

@@ -1,5 +1,5 @@
 import { Chevron } from "./BackLink";
-import type { Workout } from "../api/Session";
+import type { Workout } from "./Session";
 
 type Props = { workout: Workout; onBegin: () => void; onBack: () => void };
 
@@ -15,7 +15,9 @@ export default function Plan({ workout, onBegin, onBack }: Props) {
         {workout.exercises.length} exercises, {workout.sets} sets each, {workout.rest} seconds rest.
       </p>
       <p className="mt-2 text-mute">
-        {workout.source === "jimmy"
+        {workout.source === "plan"
+          ? workout.tip
+          : workout.source === "jimmy"
           ? `Picked by Jimmy. ${workout.tip}`
           : `Jimmy is unavailable, so this is a standard plan. ${workout.tip}`}
       </p>
