@@ -1,6 +1,7 @@
 import hmac
 import os
 import random
+import re
 from typing import Literal
 
 from fastapi import Depends, FastAPI, Header, HTTPException
@@ -81,13 +82,47 @@ HOWTO = {
     'Hollow hold': ['Lie on your back with arms overhead.', 'Lift your shoulders and legs just off the floor.', 'Hold while breathing.'],
 }
 
+# What each exercise trains, so the AI can match it to a goal.
+TRAINS = {
+    "Push-up": "chest, triceps",
+    "Pike push-up": "shoulders, triceps",
+    "Plank shoulder tap": "shoulders, core stability",
+    "Wall push-up": "chest, triceps, very easy",
+    "Knee push-up": "chest, triceps, easy",
+    "Prone Y raise": "upper back, rear shoulders",
+    "Diamond push-up": "triceps, chest",
+    "Bodyweight squat": "thighs, glutes",
+    "Reverse lunge": "thighs, glutes, balance",
+    "Glute bridge": "glutes, hamstrings",
+    "Calf raise": "calves",
+    "Side-lying leg raise": "outer hips",
+    "Jump squat": "leg power, cardio",
+    "Plank": "whole core, static",
+    "Dead bug": "deep abs, control",
+    "Mountain climber": "abs, cardio",
+    "Bird dog": "lower back, balance",
+    "Crunch": "upper abs",
+    "Hollow hold": "abs, static",
+    "Dumbbell row": "back, biceps",
+    "Dumbbell shoulder press": "shoulders, triceps",
+    "Dumbbell bench press": "chest, triceps",
+    "Goblet squat": "thighs, glutes",
+    "Barbell deadlift": "hamstrings, glutes, back",
+    "Barbell row": "back, biceps",
+    "Pull-up": "back, biceps",
+    "Hanging knee raise": "lower abs, grip",
+    "Band pull-apart": "upper back, rear shoulders",
+    "Band good morning": "hamstrings, lower back",
+    "Kettlebell swing": "glutes, hamstrings, cardio",
+}
+
 LEVELS = {"beginner": 1, "intermediate": 2, "expert": 3}
 # Exercises not listed here suit every level.
 MIN_LEVEL = {name: 2 for name in (
     "Push-up", "Pike push-up", "Mountain climber", "Pull-up", "Hanging knee raise",
     "Barbell deadlift", "Barbell row", "Kettlebell swing",
 )} | {"Diamond push-up": 3, "Jump squat": 3, "Hollow hold": 3}
-MAX_LEVEL = {"Wall push-up": 1, "Knee push-up": 1}
+MAX_LEVEL = {"Wall push-up": 1, "Knee push-up": 1, "Side-lying leg raise": 2, "Bird dog": 2, "Prone Y raise": 2}
 
 # Left out when someone asks to go easy on an area. This is not medical advice.
 AVOID = {
@@ -115,6 +150,43 @@ class WorkoutRequest(BaseModel):
     level: Literal["beginner", "intermediate", "expert"] = "intermediate"
     age: Literal["under_40", "40_59", "60_plus"] = "under_40"
     limits: list[Literal["knees", "shoulders", "lower_back"]] = Field([], max_length=3)
+
+
+AREAS = ("lower", "upper", "core")
+
+GEAR_WORDS = {
+    "barbell": r"barbell", "dumbbells": r"dumbbell", "kettlebell": r"kettlebell",
+    "bands": r"\bbands?\b", "pullup_bar": r"pull-?up bar", "bench": r"\bbench\b",
+}
+HURT = re.compile(r"\b(pain|painful|hurts?|hurting|injur\w*|sore)\b", re.I)
+HURT_NOTE = "If something hurts, don't train through it. Ask a doctor or physiotherapist first."
+
+
+def check_tip(tip: str, picked: list) -> str:
+    """Drop a tip that talks about equipment this workout doesn't use."""
+    used = set().union(*(e[2] for e in picked))
+    wrong = any(re.search(rx, tip, re.I) for gear, rx in GEAR_WORDS.items() if gear not in used)
+    return "" if wrong else tip
+
+
+def describe(e) -> str:
+    name, area, gear = e[0], e[1], e[2]
+    uses = ", ".join(sorted(gear)).replace("_", " ") or "no equipment"
+    return f"{name} | {area} body | {TRAINS[name]} | {uses}"
+
+
+def balance(picked: list, pool: list) -> list:
+    """Full body must cover every area available, whatever the AI chose."""
+    picked = list(picked)
+    for area in AREAS:
+        spare = [e for e in pool if e[1] == area]
+        if spare and not any(e[1] == area for e in picked):
+            busiest = max(AREAS, key=lambda a: sum(e[1] == a for e in picked))
+            last = max(i for i, e in enumerate(picked) if e[1] == busiest)
+            picked[last] = spare[0]
+    # Alternate areas so the same muscles aren't worked back to back.
+    groups = [[e for e in picked if e[1] == a] for a in AREAS]
+    return [g[i] for i in range(len(picked)) for g in groups if i < len(g)]
 
 
 def require_key(x_api_key: str = Header("")):
@@ -162,12 +234,18 @@ def generate(req: WorkoutRequest):
     source, tip = "rules", ""
     try:
         # Only the level and goal go to Jimmy. Age and sore areas stay here.
-        goal = f"{req.level} level. {req.goal or 'general fitness'}"
-        names, tip = jimmy.pick([e[0] for e in pool], goal, req.focus, count)
-        picked = [next(e for e in pool if e[0] == n) for n in names]
+        numbers, tip = jimmy.pick([describe(e) for e in pool], req.level, req.goal, req.focus, count)
+        picked = [pool[i] for i in numbers]
+        if req.focus == "full":
+            picked = balance(picked, pool)
+        tip = check_tip(tip, picked)
         source = "jimmy"
     except Exception as err:
         print(f"Jimmy unavailable, using rules: {err}")
+
+    # Fixed wording for pain, whatever the AI said or if it was unavailable.
+    if HURT.search(req.goal):
+        tip = HURT_NOTE
 
     # About 2 minutes per set, including rest.
     sets = max(2, min(5, round(req.minutes / (2 * len(picked)))))

@@ -63,3 +63,36 @@ button:disabled { cursor: wait; }
   .btn-secondary:active:not(:disabled), .btn-quiet:active:not(:disabled) { transform: scale(0.97); }
   .btn-danger:hover:not(:disabled) { color: #ff8a80; }
 }
+
+/* Motion: only where it shows that something changed. */
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes slide-in { from { opacity: 0; transform: translateX(24px); } }
+@keyframes pop { 40% { transform: scale(1.06); } }
+@keyframes beat { 50% { transform: scale(1.12); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes draw { from { stroke-dashoffset: 100; } }
+
+.rise { animation: rise 280ms ease-out both; }
+.beat { animation: beat 1s ease-in-out infinite; }
+.draw { stroke-dasharray: 100; animation: draw 700ms 150ms ease-out both; }
+@media (max-width: 767px) { .step-in { animation: slide-in 240ms ease-out; } }
+
+.tile[aria-pressed="true"] { animation: pop 220ms ease-out; }
+.tile-check { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.tile-check[aria-pressed="true"]::after { content: "✓"; font-weight: 800; }
+
+.spinner {
+  width: 1.1em; height: 1.1em; border-radius: 50%;
+  border: 3px solid currentColor; border-right-color: transparent;
+  animation: spin 700ms linear infinite;
+}
+
+details > summary { list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+details[open] > ol { animation: rise 220ms ease-out; }
+details .chevron { transition: transform 200ms; }
+details[open] .chevron { transform: rotate(180deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; }
+}

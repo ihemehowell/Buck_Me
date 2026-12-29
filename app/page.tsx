@@ -21,7 +21,7 @@ const TIMES = [10, 20, 30, 45, 60];
 const STEPS = 3; // phones show one step at a time
 
 const tile = (on: boolean) =>
-  `min-h-14 touch-manipulation select-none rounded-2xl border-2 px-4 py-4 text-left font-semibold transition active:scale-[0.97] ${
+  `tile min-h-14 touch-manipulation select-none rounded-2xl border-2 px-4 py-4 text-left font-semibold transition active:scale-[0.97] ${
     on ? "border-go bg-go text-ink hover:brightness-105" : "border-line bg-panel hover:border-mute"
   }`;
 
@@ -100,12 +100,12 @@ export default function Home() {
             </div>
           </div>
 
-        <fieldset className={`min-w-0 ${onStep(0)}`}>
+        <fieldset className={`step-in min-w-0 ${onStep(0)}`}>
           <legend className="font-display mb-3 text-2xl font-bold">Equipment</legend>
           <div className="grid grid-cols-2 gap-3">
             <button
               aria-pressed={!equipment.length}
-              className={`${tile(!equipment.length)} col-span-2`}
+              className={`${tile(!equipment.length)} tile-check col-span-2`}
               onClick={() => setEquipment([])}
             >
               No equipment, just my body
@@ -114,7 +114,7 @@ export default function Home() {
               <button
                 key={id}
                 aria-pressed={equipment.includes(id)}
-                className={tile(equipment.includes(id))}
+                className={`${tile(equipment.includes(id))} tile-check`}
                 onClick={() =>
                   setEquipment((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]))
                 }
@@ -125,14 +125,14 @@ export default function Home() {
           </div>
         </fieldset>
 
-        <fieldset className={`min-w-0 ${onStep(1)}`}>
+        <fieldset className={`step-in min-w-0 ${onStep(1)}`}>
           <legend className="font-display mb-3 text-2xl font-bold">Level</legend>
           <div className="grid grid-cols-3 gap-2">
             {LEVELS.map(([id, label]) => (
               <button
                 key={id}
                 aria-pressed={profile.level === id}
-                className={`${tile(profile.level === id)} px-1 text-center text-sm sm:text-base`}
+                className={`${tile(profile.level === id)} !px-1 !text-center text-sm sm:text-base`}
                 onClick={() => void saveProfile({ level: id })}
               >
                 {label}
@@ -142,25 +142,25 @@ export default function Home() {
           <Link href="/profile" className="btn btn-quiet -ml-3 mt-2">Add your details</Link>
         </fieldset>
 
-        <fieldset className={`min-w-0 ${onStep(1)}`}>
+        <fieldset className={`step-in min-w-0 ${onStep(1)}`}>
           <legend className="font-display mb-3 text-2xl font-bold">Focus</legend>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {FOCUS.map(([id, label]) => (
-              <button key={id} aria-pressed={focus === id} className={`${tile(focus === id)} px-2 text-center`} onClick={() => setFocus(id)}>
+              <button key={id} aria-pressed={focus === id} className={`${tile(focus === id)} !px-2 !text-center`} onClick={() => setFocus(id)}>
                 {label}
               </button>
             ))}
           </div>
         </fieldset>
 
-        <fieldset className={`min-w-0 ${onStep(2)}`}>
+        <fieldset className={`step-in min-w-0 ${onStep(2)}`}>
           <legend className="font-display mb-3 text-2xl font-bold">Minutes</legend>
           <div className="grid grid-cols-5 gap-2">
             {TIMES.map((t) => (
               <button
                 key={t}
                 aria-pressed={minutes === t}
-                className={`${tile(minutes === t)} font-display px-0 text-center text-2xl`}
+                className={`${tile(minutes === t)} font-display !px-0 !text-center text-2xl`}
                 onClick={() => setMinutes(t)}
               >
                 {t}
@@ -169,21 +169,26 @@ export default function Home() {
           </div>
         </fieldset>
 
-        <label className={`block ${onStep(2)}`}>
+        <label className={`step-in block ${onStep(2)}`}>
           <span className="font-display mb-3 block text-2xl font-bold">Goal (optional)</span>
           <input
             value={goal}
             maxLength={200}
             onChange={(e) => setGoal(e.target.value)}
             placeholder="e.g. build stronger legs"
+            aria-describedby="goal-note"
             className="w-full rounded-2xl border-2 border-line bg-panel px-4 py-4"
           />
+          <span id="goal-note" className="mt-2 block text-sm text-mute">
+            Your goal is sent to an outside AI service, so leave out personal or health details.
+          </span>
         </label>
 
           {error && <p role="alert" className="text-ready">{error}</p>}
 
           <div className="hidden md:block">
             <button onClick={build} disabled={loading} className={primary}>
+              {loading && <span className="spinner" aria-hidden />}
               {loading ? "Building your workout…" : "Build my workout"}
             </button>
           </div>
@@ -201,6 +206,7 @@ export default function Home() {
           disabled={loading}
           className={primary}
         >
+          {loading && <span className="spinner" aria-hidden />}
           {step < STEPS - 1 ? "Next" : loading ? "Building…" : "Build my workout"}
         </button>
       </div>

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import SaveWorkout from "./SaveWorkout";
+import { Check, Pause, Play } from "../app/Icons";
 import { useCountdown } from "./useCountdown";
 
 export type Exercise = {
@@ -87,13 +88,22 @@ export default function Session({ workout, onExit }: { workout: Workout; onExit:
     };
   }, []);
 
+  // Each new set, and the finish screen, starts at the top.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [step]);
+
   useEffect(() => {
     if (timer.running && timer.left > 0 && timer.left <= 3) beep(880);
   }, [timer.left, timer.running]);
 
   if (step >= total) {
     return (
-      <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-8 px-5">
+      <main className="rise mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-8 px-5 py-8">
+        <svg viewBox="0 0 100 100" className="h-28 w-28 text-go" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <circle cx="50" cy="50" r="45" pathLength="100" className="draw" transform="rotate(-90 50 50)" />
+          <path d="M30 52l14 14 27-30" pathLength="100" className="draw" />
+        </svg>
         <h1 className="font-display text-6xl font-bold leading-none">Workout done.</h1>
         <p className="text-lg text-mute">
           {total} sets of {workout.exercises.length} exercises in about {minutes} min.
@@ -129,7 +139,7 @@ export default function Session({ workout, onExit }: { workout: Workout; onExit:
         </div>
         <div className="flex gap-1" role="progressbar" aria-label="Sets done" aria-valuenow={step} aria-valuemax={total}>
           {Array.from({ length: total }, (_, i) => (
-            <span key={i} className={`h-1.5 flex-1 rounded-full ${i < step ? "bg-go" : "bg-line"}`} />
+            <span key={i} className={`h-1.5 flex-1 rounded-full transition-colors duration-500 ${i < step ? "bg-go" : "bg-line"}`} />
           ))}
         </div>
       </header>
@@ -137,7 +147,7 @@ export default function Session({ workout, onExit }: { workout: Workout; onExit:
       <div className="grid flex-1 content-center gap-8 py-8 md:grid-cols-2 md:gap-12">
         <section className="flex flex-col items-center gap-5 text-center">
           <p style={{ color }} className="font-semibold">{heading}</p>
-          <h1 className="font-display text-5xl font-bold leading-none">{exercise.name}</h1>
+          <h1 key={exercise.name} className="rise font-display text-5xl font-bold leading-none">{exercise.name}</h1>
 
           <div className="relative grid aspect-square w-64 place-items-center">
             <svg viewBox="0 0 100 100" className="absolute inset-0 -rotate-90" aria-hidden>
@@ -149,8 +159,11 @@ export default function Session({ workout, onExit }: { workout: Workout; onExit:
                 className="transition-[stroke-dashoffset] duration-1000 ease-linear"
               />
             </svg>
-            <div role="timer">
-              <p style={{ color }} className="font-display text-8xl font-bold leading-none tabular-nums">
+            <div role="timer" key={phase} className="rise">
+              <p
+                style={{ color }}
+                className={`font-display text-8xl font-bold leading-none tabular-nums ${timer.running && timer.left <= 3 ? "beat" : ""}`}
+              >
                 {counting ? timer.left : exercise.amount}
               </p>
               <p className="text-mute">{counting || timed ? "seconds" : "reps"}</p>
@@ -167,6 +180,7 @@ export default function Session({ workout, onExit }: { workout: Workout; onExit:
                   else finishSet();
                 }}
               >
+                {timed ? <Play /> : <Check />}
                 {timed ? "Start timer" : "Set done"}
               </button>
             )}
@@ -176,6 +190,7 @@ export default function Session({ workout, onExit }: { workout: Workout; onExit:
                 className={main}
                 onClick={() => (timer.running ? timer.pause() : timer.resume())}
               >
+                {timer.running ? <Pause /> : <Play />}
                 {timer.running ? "Pause" : "Resume"}
               </button>
             )}
