@@ -3,6 +3,8 @@
 import Image from "next/image";
 import { useState } from "react";
 import AccountLink from "./AccountLink";
+import Link from "next/link";
+import { LEVELS, saveProfile, useProfile } from "@/lib/profile";
 import Plan from "./Plan";
 import Session, { type Workout } from "../api/Session";
 
@@ -29,7 +31,9 @@ export default function Home() {
   const [equipment, setEquipment] = useState<string[]>([]);
   const [focus, setFocus] = useState("full");
   const [minutes, setMinutes] = useState(30);
-  const [goal, setGoal] = useState("");
+  const [typedGoal, setGoal] = useState<string | null>(null);
+  const profile = useProfile();
+  const goal = typedGoal ?? profile.goal;
   const [workout, setWorkout] = useState<Workout | null>(null);
   const [started, setStarted] = useState(false);
   const [error, setError] = useState("");
@@ -49,9 +53,10 @@ export default function Home() {
       const res = await fetch("/api/workout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ equipment, focus, minutes, goal }),
+        body: JSON.stringify({ equipment, focus, minutes, goal, level: profile.level, age: profile.age, limits: profile.limits }),
       });
       if (res.status === 429) return setError("Too many workouts in a short time. Wait a minute, then try again.");
+      if (res.status === 422) return setError("No exercises fit these choices. Try another focus, or change your profile.");
       if (!res.ok) throw new Error();
       setWorkout(await res.json());
       window.scrollTo(0, 0);
@@ -118,6 +123,23 @@ export default function Home() {
               </button>
             ))}
           </div>
+        </fieldset>
+
+        <fieldset className={`min-w-0 ${onStep(1)}`}>
+          <legend className="font-display mb-3 text-2xl font-bold">Level</legend>
+          <div className="grid grid-cols-3 gap-2">
+            {LEVELS.map(([id, label]) => (
+              <button
+                key={id}
+                aria-pressed={profile.level === id}
+                className={`${tile(profile.level === id)} !px-1 !text-center text-sm sm:text-base`}
+                onClick={() => void saveProfile({ level: id })}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <Link href="/profile" className="btn btn-quiet -ml-3 mt-2">Add your details</Link>
         </fieldset>
 
         <fieldset className={`min-w-0 ${onStep(1)}`}>

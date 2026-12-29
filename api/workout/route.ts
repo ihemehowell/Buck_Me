@@ -12,6 +12,7 @@ export async function POST(request: Request) {
       body,
       signal: AbortSignal.timeout(20_000),
     });
+    if (res.status === 422) return Response.json({ error: "No exercises fit" }, { status: 422 });
     if (!res.ok) {
       console.error(`Workout API answered ${res.status}`);
       return Response.json({ error: "Workout API failed" }, { status: 502 });

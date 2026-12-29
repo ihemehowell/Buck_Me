@@ -24,6 +24,16 @@ EXERCISES = [
     ("Plank", "core", set(), "seconds", 40, "Brace your stomach and breathe."),
     ("Dead bug", "core", set(), "reps", 16, "Press your lower back into the floor."),
     ("Mountain climber", "core", set(), "seconds", 30, "Shoulders over wrists."),
+    ("Wall push-up", "upper", set(), "reps", 12, "Keep your body in one line."),
+    ("Knee push-up", "upper", set(), "reps", 10, "Keep your hips in line with your shoulders."),
+    ("Prone Y raise", "upper", set(), "reps", 12, "Lift gently, without straining your neck."),
+    ("Diamond push-up", "upper", set(), "reps", 10, "Keep your elbows close."),
+    ("Calf raise", "lower", set(), "reps", 15, "Move slowly and hold a wall if needed."),
+    ("Side-lying leg raise", "lower", set(), "reps", 16, "Keep your hips stacked."),
+    ("Jump squat", "lower", set(), "reps", 12, "Land softly."),
+    ("Bird dog", "core", set(), "reps", 12, "Keep your hips level."),
+    ("Crunch", "core", set(), "reps", 15, "Don't pull on your neck."),
+    ("Hollow hold", "core", set(), "seconds", 30, "Press your lower back into the floor."),
     ("Dumbbell row", "upper", {"dumbbells"}, "reps", 10, "Pull your elbow toward your hip."),
     ("Dumbbell shoulder press", "upper", {"dumbbells"}, "reps", 10, "Don't arch your lower back."),
     ("Dumbbell bench press", "upper", {"dumbbells", "bench"}, "reps", 10, "Feet planted, lower with control."),
@@ -59,7 +69,42 @@ HOWTO = {
     'Band pull-apart': ['Hold the band in front of you with straight arms.', 'Pull your hands apart until the band touches your chest.', 'Return slowly.'],
     'Band good morning': ['Stand on the band and loop the other end behind your neck.', 'Push your hips back with a flat back.', 'Squeeze your glutes to stand up.'],
     'Kettlebell swing': ['Stand with feet wide and the kettlebell just ahead of you.', 'Hike it back between your legs.', 'Snap your hips forward to swing it to chest height.'],
+    'Wall push-up': ["Stand an arm's length from a wall, hands at shoulder height.", 'Bend your elbows to bring your chest toward the wall.', 'Push back until your arms are straight.'],
+    'Knee push-up': ['Start on your knees with hands under your shoulders.', 'Lower your chest toward the floor.', 'Push back up.'],
+    'Prone Y raise': ['Lie face down with your arms overhead in a Y shape.', 'Lift your arms a little off the floor.', 'Pause, then lower them.'],
+    'Diamond push-up': ['Put your hands together under your chest.', 'Lower until your chest nearly touches your hands.', 'Press back up.'],
+    'Calf raise': ['Stand with feet hip-width apart.', 'Rise onto the balls of your feet.', 'Lower your heels slowly.'],
+    'Side-lying leg raise': ['Lie on one side with your legs straight.', 'Raise the top leg without rolling back.', 'Lower it slowly, then switch sides halfway.'],
+    'Jump squat': ['Stand with feet shoulder-width apart.', 'Squat, then jump straight up.', 'Land on soft knees and go into the next squat.'],
+    'Bird dog': ['Start on your hands and knees.', 'Reach one arm and the opposite leg out straight.', 'Return and switch sides.'],
+    'Crunch': ['Lie on your back with knees bent.', 'Lift your shoulders off the floor.', 'Lower slowly.'],
+    'Hollow hold': ['Lie on your back with arms overhead.', 'Lift your shoulders and legs just off the floor.', 'Hold while breathing.'],
 }
+
+LEVELS = {"beginner": 1, "intermediate": 2, "expert": 3}
+# Exercises not listed here suit every level.
+MIN_LEVEL = {name: 2 for name in (
+    "Push-up", "Pike push-up", "Mountain climber", "Pull-up", "Hanging knee raise",
+    "Barbell deadlift", "Barbell row", "Kettlebell swing",
+)} | {"Diamond push-up": 3, "Jump squat": 3, "Hollow hold": 3}
+MAX_LEVEL = {"Wall push-up": 1, "Knee push-up": 1}
+
+# Left out when someone asks to go easy on an area. This is not medical advice.
+AVOID = {
+    "knees": {"Bodyweight squat", "Reverse lunge", "Jump squat", "Goblet squat", "Mountain climber", "Kettlebell swing"},
+    "shoulders": {
+        "Wall push-up", "Knee push-up", "Push-up", "Diamond push-up", "Pike push-up", "Prone Y raise",
+        "Plank shoulder tap", "Plank", "Bird dog", "Mountain climber", "Dumbbell shoulder press",
+        "Dumbbell bench press", "Pull-up", "Hanging knee raise", "Band pull-apart", "Kettlebell swing",
+    },
+    "lower_back": {
+        "Barbell deadlift", "Barbell row", "Dumbbell row", "Band good morning", "Kettlebell swing",
+        "Hollow hold", "Jump squat", "Hanging knee raise", "Mountain climber", "Crunch",
+    },
+}
+REPS = {1: 0.7, 2: 1.0, 3: 1.3}
+REST = {1: 75, 2: 60, 3: 45}
+EXTRA_REST = {"under_40": 0, "40_59": 15, "60_plus": 30}
 
 
 class WorkoutRequest(BaseModel):
@@ -67,6 +112,9 @@ class WorkoutRequest(BaseModel):
     focus: Focus = "full"
     minutes: int = Field(30, ge=10, le=90)
     goal: str = Field("", max_length=200)
+    level: Literal["beginner", "intermediate", "expert"] = "intermediate"
+    age: Literal["under_40", "40_59", "60_plus"] = "under_40"
+    limits: list[Literal["knees", "shoulders", "lower_back"]] = Field([], max_length=3)
 
 
 def require_key(x_api_key: str = Header("")):
@@ -83,7 +131,17 @@ def require_key(x_api_key: str = Header("")):
 @app.post("/api/workout", dependencies=[Depends(require_key)])
 def generate(req: WorkoutRequest):
     owned = set(req.equipment)
-    pool = [e for e in EXERCISES if e[2] <= owned and (req.focus == "full" or e[1] == req.focus)]
+    level = LEVELS[req.level]
+    avoid = set().union(*(AVOID[a] for a in req.limits))
+    pool = [
+        e for e in EXERCISES
+        if e[2] <= owned
+        and (req.focus == "full" or e[1] == req.focus)
+        and MIN_LEVEL.get(e[0], 1) <= level <= MAX_LEVEL.get(e[0], 3)
+        and e[0] not in avoid
+    ]
+    if not pool:
+        raise HTTPException(422, "No exercises fit those choices")
     random.shuffle(pool)
     # Exercises that use the person's gear come first.
     pool.sort(key=lambda e: not e[2])
@@ -103,7 +161,9 @@ def generate(req: WorkoutRequest):
     # Let Jimmy choose from what this person can do; keep the rule-based pick if it fails.
     source, tip = "rules", ""
     try:
-        names, tip = jimmy.pick([e[0] for e in pool], req.goal, req.focus, count)
+        # Only the level and goal go to Jimmy. Age and sore areas stay here.
+        goal = f"{req.level} level. {req.goal or 'general fitness'}"
+        names, tip = jimmy.pick([e[0] for e in pool], goal, req.focus, count)
         picked = [next(e for e in pool if e[0] == n) for n in names]
         source = "jimmy"
     except Exception as err:
@@ -111,13 +171,14 @@ def generate(req: WorkoutRequest):
 
     # About 2 minutes per set, including rest.
     sets = max(2, min(5, round(req.minutes / (2 * len(picked)))))
+    sets = min(sets, 3) if level == 1 else min(sets + 1, 6) if level == 3 else sets
     return {
         "sets": sets,
-        "rest": 60,
+        "rest": REST[level] + EXTRA_REST[req.age],
         "source": source,
         "tip": tip,
         "exercises": [
-            {"name": n, "area": a, "unit": u, "amount": q, "cue": c, "steps": HOWTO[n]}
+            {"name": n, "area": a, "unit": u, "amount": round(q * REPS[level]), "cue": c, "steps": HOWTO[n]}
             for n, a, _, u, q, c in picked
         ],
     }

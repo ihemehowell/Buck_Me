@@ -4,6 +4,7 @@ import { Chevron } from "../BackLink";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { flushWorkouts } from "@/lib/pending";
+import { signOut } from "@/lib/profile";
 import { streak } from "@/lib/streak";
 import { supabase, useUser } from "@/lib/supabase";
 import SignIn from "../SignIn";
@@ -69,8 +70,9 @@ export default function History() {
         <p className="text-mute">Loading…</p>
       ) : user ? (
         <>
+          <Link href="/profile" className="btn btn-secondary w-full">Your profile</Link>
           <List />
-          <button onClick={() => void supabase!.auth.signOut()} className="btn btn-secondary w-full">Sign out</button>
+          <button onClick={() => void signOut()} className="btn btn-secondary w-full">Sign out</button>
         </>
       ) : (
         <SignIn />
