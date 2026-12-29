@@ -50,7 +50,7 @@ export default function ProfilePage() {
         <legend className="font-display mb-3 text-2xl font-bold">Age</legend>
         <div className="grid grid-cols-3 gap-2">
           {AGES.map(([id, label]) => (
-            <button key={id} aria-pressed={profile.age === id} className={`${choice(profile.age === id)} !px-1 text-sm`} onClick={() => void change({ age: id })}>
+            <button key={id} aria-pressed={profile.age === id} className={`${choice(profile.age === id)} px-1 text-sm`} onClick={() => void change({ age: id })}>
               {label}
             </button>
           ))}
@@ -67,7 +67,7 @@ export default function ProfilePage() {
             const on = profile.limits.includes(id);
             return (
               <button
-                key={id} aria-pressed={on} className={`${choice(on)} !px-1 text-sm`}
+                key={id} aria-pressed={on} className={`${choice(on)} px-1 text-sm`}
                 onClick={() => void change({ limits: on ? profile.limits.filter((x) => x !== id) : [...profile.limits, id] })}
               >
                 {label}

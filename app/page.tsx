@@ -132,7 +132,7 @@ export default function Home() {
               <button
                 key={id}
                 aria-pressed={profile.level === id}
-                className={`${tile(profile.level === id)} !px-1 !text-center text-sm sm:text-base`}
+                className={`${tile(profile.level === id)} px-1 text-center text-sm sm:text-base`}
                 onClick={() => void saveProfile({ level: id })}
               >
                 {label}
@@ -146,7 +146,7 @@ export default function Home() {
           <legend className="font-display mb-3 text-2xl font-bold">Focus</legend>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {FOCUS.map(([id, label]) => (
-              <button key={id} aria-pressed={focus === id} className={`${tile(focus === id)} !px-2 !text-center`} onClick={() => setFocus(id)}>
+              <button key={id} aria-pressed={focus === id} className={`${tile(focus === id)} px-2 text-center`} onClick={() => setFocus(id)}>
                 {label}
               </button>
             ))}
@@ -160,7 +160,7 @@ export default function Home() {
               <button
                 key={t}
                 aria-pressed={minutes === t}
-                className={`${tile(minutes === t)} font-display !px-0 !text-center text-2xl`}
+                className={`${tile(minutes === t)} font-display px-0 text-center text-2xl`}
                 onClick={() => setMinutes(t)}
               >
                 {t}
