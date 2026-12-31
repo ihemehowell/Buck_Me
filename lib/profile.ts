@@ -10,13 +10,17 @@ export type Profile = {
   age: (typeof AGES)[number][0];
   limits: string[];
   goal: string;
+  name: string;
+  height: number | null; // cm
+  weight: number | null; // kg
+  days: number; // workouts wanted each week
 };
 
 // owner and dirty stop one person's details being copied into another's account.
 type Stored = Profile & { owner?: string; dirty?: boolean };
 
 const KEY = "profile";
-const DEFAULT: Stored = { level: "beginner", age: "under_40", limits: [], goal: "" };
+const DEFAULT: Stored = { level: "beginner", age: "under_40", limits: [], goal: "", name: "", height: null, weight: null, days: 3 };
 let cache: Stored | null = null;
 const listeners = new Set<() => void>();
 
@@ -52,9 +56,11 @@ async function currentUser() {
 }
 
 async function push(id: string) {
-  const { level, age, limits, goal } = read();
-  const { error } = await supabase!.from("profiles").upsert({ user_id: id, level, age, limits, goal });
-  if (!error) write({ ...read(), owner: id, dirty: false });
+  const sent = read();
+  const { level, age, limits, goal, name, height, weight, days } = sent;
+  const { error } = await supabase!.from("profiles").upsert({ user_id: id, level, age, limits, goal, name, height, weight, days });
+  // Stay dirty if something changed while this was sending.
+  if (!error) write({ ...read(), owner: id, dirty: read() !== sent });
   return !error;
 }
 
@@ -69,8 +75,9 @@ async function sync(id: string) {
   if (read().owner && read().owner !== id) write(DEFAULT);
   if (read().dirty && read().owner === id) return void (await push(id));
 
-  const { data, error } = await supabase!.from("profiles").select("level, age, limits, goal").maybeSingle();
-  if (error) return;
+  const { data, error } = await supabase!.from("profiles").select("level, age, limits, goal, name, height, weight, days").maybeSingle();
+  // Don't overwrite something typed while this was loading.
+  if (error || read().dirty) return;
   if (data) write({ ...(data as Profile), owner: id, dirty: false });
   else await push(id);
 }

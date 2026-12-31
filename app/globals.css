@@ -49,7 +49,6 @@ button:disabled { cursor: wait; }
     margin-bottom: 4px;
   }
   .btn-light { --btn: var(--color-chalk); }
-  .btn-primary:hover:not(:disabled), .btn-light:hover:not(:disabled) { filter: brightness(1.07); }
   .btn-primary:active:not(:disabled), .btn-light:active:not(:disabled) {
     transform: translateY(4px);
     box-shadow: 0 0 0 transparent;
@@ -58,10 +57,14 @@ button:disabled { cursor: wait; }
 
   .btn-secondary { border: 2px solid var(--color-line); background: var(--color-panel); }
   .btn-quiet { color: var(--color-mute); padding-inline: 0.875rem; font-weight: 600; }
-  .btn-secondary:hover:not(:disabled) { border-color: var(--color-mute); }
-  .btn-quiet:hover:not(:disabled) { background: var(--color-panel); color: var(--color-chalk); }
   .btn-secondary:active:not(:disabled), .btn-quiet:active:not(:disabled) { transform: scale(0.97); }
-  .btn-danger:hover:not(:disabled) { color: #ff8a80; }
+  /* Hover only for a mouse, so a tapped button doesn't stay highlighted on phones. */
+  @media (hover: hover) {
+    .btn-primary:hover:not(:disabled), .btn-light:hover:not(:disabled) { filter: brightness(1.07); }
+    .btn-secondary:hover:not(:disabled) { border-color: var(--color-mute); }
+    .btn-quiet:hover:not(:disabled) { background: var(--color-panel); color: var(--color-chalk); }
+    .btn-danger:hover:not(:disabled) { color: #ff8a80; }
+  }
 }
 
 /* Motion: only where it shows that something changed. */
