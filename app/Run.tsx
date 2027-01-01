@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { useNative, watchLocation } from "@/lib/native";
 import { useProfile } from "@/lib/profile";
 import { PLANS, addPoint, clock, segments, type Point, type Segment } from "@/lib/run";
 import AccountLink from "./AccountLink";
@@ -23,6 +24,7 @@ function Active({ plan, onDone, onCancel }: { plan: Segment[] | null; onDone: (r
   const since = useRef(0);
   const audio = useRef<AudioContext | null>(null);
   const finished = useRef(false);
+  const native = useNative();
 
   // Which part of the plan the clock is in.
   let index = 0;
@@ -61,19 +63,17 @@ function Active({ plan, onDone, onCancel }: { plan: Segment[] | null; onDone: (r
   }, [running]);
 
   useEffect(() => {
-    if (!running || !("geolocation" in navigator)) return;
+    if (!running) return;
     let last: Point | null = null; // starts fresh after a pause
-    const watch = navigator.geolocation.watchPosition(
-      ({ coords, timestamp }) => {
-        const result = addPoint(last, { lat: coords.latitude, lon: coords.longitude, accuracy: coords.accuracy, time: timestamp });
+    return watchLocation(
+      (reading) => {
+        const result = addPoint(last, reading);
         last = result.last;
         if (last) setGps("on");
         if (result.added) setDistance((d) => d + result.added);
       },
-      (error) => error.code === error.PERMISSION_DENIED && setGps("off"),
-      { enableHighAccuracy: true, maximumAge: 0 },
+      () => setGps("off"),
     );
-    return () => navigator.geolocation.clearWatch(watch);
   }, [running]);
 
   useEffect(() => {
@@ -144,7 +144,9 @@ function Active({ plan, onDone, onCancel }: { plan: Segment[] | null; onDone: (r
         <p className="text-sm text-mute">
           {gps === "off"
             ? "Location is blocked, so distance isn't measured. The timer still works."
-            : "Keep this screen open. Distance stops counting if your phone locks."}
+            : native
+              ? "You can lock your phone. Distance keeps counting, but beeps may not sound."
+              : "Keep this screen open. Distance stops counting if your phone locks."}
         </p>
         <button style={{ "--btn": color } as React.CSSProperties} className="btn btn-primary btn-lg w-full" onClick={() => setRunning(!running)}>
           {running ? <Pause /> : <Play />}

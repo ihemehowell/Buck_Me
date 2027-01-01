@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import SaveWorkout from "./SaveWorkout";
 import { Check, Pause, Play } from "./Icons";
-import { useCountdown } from "../api/useCountdown";
+import { useCountdown } from "./useCountdown";
 
 export type Exercise = {
   name: string;
@@ -24,8 +24,16 @@ export type Workout = {
 
 type Phase = "work" | "ready" | "hold" | "rest";
 
-export default function Session({ workout, onExit }: { workout: Workout; onExit: () => void }) {
-  const [step, setStep] = useState(0);
+type Props = {
+  workout: Workout;
+  startStep: number;
+  spent: number; // milliseconds already trained before leaving
+  onProgress: (step: number, spent: number) => void;
+  onExit: () => void;
+};
+
+export default function Session({ workout, startStep, spent, onProgress, onExit }: Props) {
+  const [step, setStep] = useState(startStep);
   const [phase, setPhase] = useState<Phase>("work");
   const [length, setLength] = useState(1);
   const [minutes, setMinutes] = useState(0);
@@ -65,6 +73,7 @@ export default function Session({ workout, onExit }: { workout: Workout; onExit:
   function finishSet() {
     unlockSound();
     setStep(step + 1);
+    onProgress(step + 1, Date.now() - startedAt.current);
     if (step + 1 < total) run("rest", workout.rest);
     else {
       timer.stop();
@@ -73,7 +82,7 @@ export default function Session({ workout, onExit }: { workout: Workout; onExit:
   }
 
   useEffect(() => {
-    startedAt.current = Date.now();
+    startedAt.current = Date.now() - spent;
     // Keep the screen on during the workout, where the browser supports it.
     let lock: WakeLockSentinel | undefined;
     const keepAwake = () => {
@@ -86,7 +95,7 @@ export default function Session({ workout, onExit }: { workout: Workout; onExit:
       document.removeEventListener("visibilitychange", keepAwake);
       void lock?.release();
     };
-  }, []);
+  }, [spent]);
 
   // Each new set, and the finish screen, starts at the top.
   useEffect(() => {
@@ -131,10 +140,10 @@ export default function Session({ workout, onExit }: { workout: Workout; onExit:
         <div className="flex items-center justify-between text-sm text-mute">
           <span>Exercise {Math.floor(step / workout.sets) + 1} of {workout.exercises.length}</span>
           <button
-            onClick={() => window.confirm("End this workout?") && onExit()}
+            onClick={() => window.confirm("Leave this workout? Your progress is saved for today.") && onExit()}
             className="btn btn-quiet btn-danger -mr-3"
           >
-            End workout
+            Leave workout
           </button>
         </div>
         <div className="flex gap-1" role="progressbar" aria-label="Sets done" aria-valuenow={step} aria-valuemax={total}>

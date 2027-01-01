@@ -2,13 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
 import { LADDERS, choose, stepFor, useChoices } from "@/lib/calisthenics";
 import { useProfile } from "@/lib/profile";
 import AccountLink from "./AccountLink";
 import ModeNav from "./ModeNav";
-import Plan from "./Plan";
-import Session, { type Workout } from "./Session";
+import TabBar from "./TabBar";
+import { useToday } from "./useToday";
 
 const REST = { beginner: 75, intermediate: 60, expert: 45 };
 const EXTRA_REST = { under_40: 0, "40_59": 15, "60_plus": 30 };
@@ -17,36 +16,29 @@ const GEAR = [["bar", "I have a pull-up bar"], ["dipbars", "I have dip bars"]] a
 export default function Calisthenics() {
   const profile = useProfile();
   const choices = useChoices();
-  const [workout, setWorkout] = useState<Workout | null>(null);
-  const [started, setStarted] = useState(false);
+  const today = useToday("calisthenics");
 
   const usable = LADDERS.filter((l) => (!l.needs || choices[l.needs]) && !profile.limits.includes(l.skipFor));
-  const exit = () => {
-    setStarted(false);
-    setWorkout(null);
-  };
-
   function build() {
-    setWorkout({
+    today.build({
       sets: 3,
       rest: REST[profile.level] + EXTRA_REST[profile.age],
       source: "plan",
       tip: "When all 3 sets feel comfortable, move up a step next time.",
       exercises: usable.map((l) => ({ area: l.id, ...l.moves[stepFor(l, choices, profile.level)] })),
     });
-    window.scrollTo(0, 0);
   }
 
-  if (workout && started) return <Session workout={workout} onExit={exit} />;
-  if (workout) return <Plan workout={workout} onBack={exit} onBegin={() => setStarted(true)} />;
+  if (today.screen) return today.screen;
 
   return (
-    <main className="mx-auto max-w-2xl px-5">
+    <main className="mx-auto max-w-2xl px-5 pb-[calc(4.25rem+env(safe-area-inset-bottom))]">
       <div className="flex items-center justify-between py-4">
         <Image src="/logo.svg" alt="BUCKMe" width={135} height={40} priority className="h-9 w-auto" />
         <AccountLink />
       </div>
       <ModeNav current="/calisthenics" />
+      {today.banner && <div className="mt-4">{today.banner}</div>}
 
       <h1 className="font-display mt-8 text-4xl font-bold leading-none md:text-6xl">Master your body.</h1>
       <p className="mt-3 text-mute">Choose the move you can do with good form in each row. Move up as you get stronger.</p>
@@ -95,11 +87,12 @@ export default function Calisthenics() {
         </p>
       )}
 
-      <div className="sticky bottom-0 bg-ink py-5">
+      <div className="sticky bottom-[calc(4.25rem+env(safe-area-inset-bottom))] bg-ink pb-5 pt-6">
         <button onClick={build} disabled={!usable.length} className="btn btn-primary btn-lg w-full">
           Build my workout
         </button>
       </div>
+      <TabBar current="/calisthenics" />
     </main>
   );
 }

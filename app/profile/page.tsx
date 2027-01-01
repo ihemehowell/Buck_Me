@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AGES, AREAS, LEVELS, saveProfile, useProfile, type Profile } from "@/lib/profile";
 import { useUser } from "@/lib/supabase";
-import { Chevron } from "../BackLink";
+import TabBar from "../TabBar";
 
 const choice = (on: boolean) =>
   `tile min-h-14 touch-manipulation rounded-2xl border-2 px-2 py-3 text-center font-semibold active:scale-[0.97] ${
@@ -88,11 +88,7 @@ export default function ProfilePage() {
   };
 
   return (
-    <main className="mx-auto max-w-md space-y-4 px-5 py-6">
-      <Link href="/" className="btn btn-quiet -ml-3">
-        <Chevron />
-        Back to workouts
-      </Link>
+    <main className="mx-auto max-w-md space-y-4 px-5 pb-32 pt-6">
       <header className="space-y-2">
         <h1 className="font-display text-5xl font-bold">Your profile</h1>
         <p className="text-mute">Change anything at any time. It saves as you go.</p>
@@ -162,9 +158,10 @@ export default function ProfilePage() {
       <p className="text-sm text-mute">
         {user ? `Saved to ${user.email}.` : <>Saved on this device. <Link href="/login" className="underline">Sign in</Link> to keep it on your account.</>}
       </p>
-      <div role="status" className="pointer-events-none sticky bottom-4 flex justify-center">
+      <div role="status" className="pointer-events-none sticky bottom-28 flex justify-center">
         {message && <span key={message} className="rise rounded-full bg-chalk px-4 py-2 text-center text-sm font-semibold text-ink">{message}</span>}
       </div>
+      <TabBar current="/profile" />
     </main>
   );
 }

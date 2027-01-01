@@ -6,7 +6,7 @@ import { flushWorkouts } from "@/lib/pending";
 import { AGES, LEVELS, signOut, useProfile } from "@/lib/profile";
 import { bestStreak, streak, week } from "@/lib/streak";
 import { supabase, useUser } from "@/lib/supabase";
-import { Chevron } from "../BackLink";
+import TabBar from "../TabBar";
 import SignIn from "../SignIn";
 
 type Row = { id: string; finished_at: string; minutes: number; sets: number; exercises: string[] };
@@ -170,11 +170,7 @@ export default function History() {
   const user = useUser();
 
   return (
-    <main className="mx-auto max-w-md space-y-4 px-5 py-6">
-      <Link href="/" className="btn btn-quiet -ml-3">
-        <Chevron />
-        Back to workouts
-      </Link>
+    <main className="mx-auto max-w-md space-y-4 px-5 pb-32 pt-6">
       <h1 className="font-display text-5xl font-bold">Your history</h1>
       {!supabase ? (
         <p className="text-mute">History isn&apos;t set up yet. Add your Supabase keys to .env.local and restart.</p>
@@ -189,6 +185,7 @@ export default function History() {
       ) : (
         <SignIn />
       )}
+      <TabBar current="/history" />
     </main>
   );
 }

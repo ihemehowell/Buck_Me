@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useNative } from "@/lib/native";
 import { supabase } from "@/lib/supabase";
 import PasswordField, { field } from "./PasswordField";
 
@@ -12,6 +13,7 @@ export default function SignIn() {
   const [mode, setMode] = useState<Mode>("signin");
   const [message, setMessage] = useState({ text: "", ok: false });
   const [busy, setBusy] = useState(false);
+  const native = useNative(); // Google blocks sign-in inside app web views
 
   const fail = (text: string) => setMessage({ text, ok: false });
   const tell = (text: string) => setMessage({ text, ok: true });
@@ -74,13 +76,16 @@ export default function SignIn() {
     <div className="space-y-4">
       {mode !== "forgot" && (
         <>
-          <button
-            type="button" onClick={google} disabled={busy}
-            className="btn btn-light w-full"
-          >
-            Continue with Google
-          </button>
-          <p className="text-center text-sm text-mute">or use your email</p>
+          {native ? (
+            <p className="text-sm text-mute">Use your email. Signed up with Google? Tap &quot;Forgot your password?&quot; to set one.</p>
+          ) : (
+            <>
+              <button type="button" onClick={google} disabled={busy} className="btn btn-light w-full">
+                Continue with Google
+              </button>
+              <p className="text-center text-sm text-mute">or use your email</p>
+            </>
+          )}
           <div className="grid grid-cols-2 gap-1 rounded-2xl bg-panel p-1">
             {(["signin", "create"] as const).map((m) => (
               <button

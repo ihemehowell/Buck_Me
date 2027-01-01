@@ -1,0 +1,13 @@
+{
+  "appId": "com.howelldev.buckme",
+  "appName": "BUCKMe",
+  "webDir": "www",
+  "backgroundColor": "#0f1416",
+  "server": {
+    "url": "https://buckmee.vercel.app",
+    "errorPath": "index.html"
+  },
+  "android": {
+    "useLegacyBridge": true
+  }
+}

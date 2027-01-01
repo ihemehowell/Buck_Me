@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-const MODES = [["/", "Strength"], ["/calisthenics", "Calisthenics"], ["/run", "Running"]];
+const MODES = [["/strength", "Strength"], ["/calisthenics", "Calisthenics"], ["/run", "Running"]];
 
 export default function ModeNav({ current }: { current: string }) {
   return (

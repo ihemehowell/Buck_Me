@@ -1,9 +1,9 @@
 import { Chevron } from "./BackLink";
 import type { Workout } from "./Session";
 
-type Props = { workout: Workout; onBegin: () => void; onBack: () => void };
+type Props = { workout: Workout; begin: string; onBegin: () => void; onBack: () => void };
 
-export default function Plan({ workout, onBegin, onBack }: Props) {
+export default function Plan({ workout, begin, onBegin, onBack }: Props) {
   return (
     <main className="rise mx-auto max-w-2xl px-5 py-8">
       <button onClick={onBack} className="btn btn-quiet -ml-3">
@@ -50,7 +50,7 @@ export default function Plan({ workout, onBegin, onBack }: Props) {
 
       <div className="sticky bottom-0 bg-ink py-5">
         <button onClick={onBegin} className="btn btn-primary btn-lg w-full">
-          Begin workout
+          {begin}
         </button>
       </div>
     </main>
