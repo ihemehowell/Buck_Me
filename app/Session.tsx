@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import SaveWorkout from "./SaveWorkout";
 import { Check, Pause, Play } from "./Icons";
-import { useCountdown } from "./useCountdown";
+import { useCountdown } from "../api/useCountdown";
 
 export type Exercise = {
   name: string;
